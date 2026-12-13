@@ -43,11 +43,21 @@ default_triple = "x86_64-unknown-linux-gnu"
 simd_features = ["sse2", "ssse3", "sse4.1", "sse4.2", "avx", "avx2", "bmi2", "pclmulqdq"]
 optional_runtime_features = ["avx512f", "avx512vl", "avx512bw", "avx512ifma", "sha", "aes"]
 
-# Portable distribution build (runs on every x86_64 CPU; relies on runtime CPUID
+# Portable distribution builds (run on every x86_64 CPU; rely on runtime CPUID
 # inside blake3, chacha20poly1305, and ring for AVX2 / AVX-512 / PCLMULQDQ):
 [target.x86_64-unknown-linux-gnu]
 rustflags = ["-C", "target-cpu=x86-64"]
 
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "target-cpu=x86-64"]
+
+[target.x86_64-linux-android]
+rustflags = ["-C", "target-cpu=x86-64"]
+
+# Windows 11 x86-64 hardware-baseline build:
+# Windows 11 x86-64 CPU requirements guarantee SSE4.2, PCLMULQDQ, and AES-NI on
+# every supported processor, so static `+aes,+pclmulqdq,+sse4.2,+crt-static` is
+# safe for Windows 11 (not intended for pre-AES-NI Windows 10 x86-64 CPUs).
 [target.x86_64-pc-windows-msvc]
 rustflags = [
     "-C", "target-feature=+aes,+pclmulqdq,+sse4.2,+crt-static",
@@ -59,12 +69,6 @@ rustflags = [
     "-C", "link-arg=/HIGHENTROPYVA",
     "-C", "link-arg=/NXCOMPAT",
 ]
-
-[target.x86_64-apple-darwin]
-rustflags = ["-C", "target-cpu=x86-64"]
-
-[target.x86_64-linux-android]
-rustflags = ["-C", "target-cpu=x86-64"]
 
 # Dedicated x86-64-v3 profile (Haswell / Zen 2+ servers and workstations):
 # Enables compile-time AVX2 + BMI2 + MOVBE + PCLMULQDQ for ML-KEM-768 NTT
