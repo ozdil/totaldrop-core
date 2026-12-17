@@ -54,24 +54,11 @@ rustflags = ["-C", "target-cpu=x86-64"]
 [target.x86_64-linux-android]
 rustflags = ["-C", "target-cpu=x86-64"]
 
-# Windows 11 x86-64 hardened build:
-# Keep baseline `target-cpu=x86-64` and rely on runtime CPUID dispatch inside
-# `blake3`, `chacha20poly1305`, and `ring` for AES-NI / PCLMULQDQ / AVX2 so CPUs
-# without AES-NI never hit STATUS_ILLEGAL_INSTRUCTION. Links the MSVC CRT
-# statically (`+crt-static`) for standalone DLL independence and enables MSVC
-# CFG (`-C control-flow-guard=yes`, which emits `/guard:cf`), CET shadow stack,
-# ASLR/DEP, and safe DLL search order.
-[target.x86_64-pc-windows-msvc]
-rustflags = [
-    "-C", "target-cpu=x86-64",
-    "-C", "target-feature=+crt-static",
-    "-C", "control-flow-guard=yes",
-    "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
-    "-C", "link-arg=/CETCOMPAT",
-    "-C", "link-arg=/DYNAMICBASE",
-    "-C", "link-arg=/HIGHENTROPYVA",
-    "-C", "link-arg=/NXCOMPAT",
-]
+# Windows 11 x86-64 (`x86_64-pc-windows-msvc`):
+# Hardened flags (baseline `target-cpu=x86-64`, `+crt-static`, CFG, CET shadow
+# stack, ASLR/DEP, safe DLL search order) are defined in one place in
+# `targets/build-arch.sh` (`windows-x86_64` profile, exercised in CI) and rely
+# on runtime CPUID dispatch inside `blake3`, `chacha20poly1305`, and `ring`.
 
 # Dedicated x86-64-v3 profile (Haswell / Zen 2+ servers and workstations):
 # Enables compile-time AVX2 + BMI2 + MOVBE + PCLMULQDQ for ML-KEM-768 NTT
