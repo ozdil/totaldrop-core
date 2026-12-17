@@ -16,7 +16,7 @@
 #   riscv64         riscv64gc-unknown-linux-gnu (generic-rv64)
 #   wasm32-simd128  wasm32-unknown-unknown (+simd128, pure-Rust crates only)
 #   windows-x86_64  x86_64-pc-windows-msvc (+crt-static, CFG, CET, ASLR/DEP, runtime AES-NI)
-#   windows-aarch64 aarch64-pc-windows-msvc (+neon,+aes,+sha2,+crt-static, CFG, ASLR/DEP)
+#   windows-aarch64 aarch64-pc-windows-msvc (+neon,+crt-static, CFG, ASLR/DEP, runtime crypto)
 
 set -euo pipefail
 
@@ -76,7 +76,7 @@ case "$PROFILE" in
     ;;
   windows-aarch64)
     TARGET_TRIPLE="aarch64-pc-windows-msvc"
-    ARCH_RUSTFLAGS="-C target-feature=+neon,+aes,+sha2,+crt-static -C control-flow-guard=yes -C link-arg=/DEPENDENTLOADFLAG:0x800 -C link-arg=/DYNAMICBASE -C link-arg=/HIGHENTROPYVA -C link-arg=/NXCOMPAT"
+    ARCH_RUSTFLAGS="-C target-feature=+neon,+crt-static -C control-flow-guard=yes -C link-arg=/DEPENDENTLOADFLAG:0x800 -C link-arg=/DYNAMICBASE -C link-arg=/HIGHENTROPYVA -C link-arg=/NXCOMPAT"
     ;;
   *)
     echo "Unknown architecture profile: $PROFILE" >&2
